@@ -5,7 +5,7 @@ from datetime import datetime
 
 from aiohttp import ClientError
 
-from .const import BASE_URL, DEFAULT_LOCATION_TYPE, STATION_PREFIXES
+from .const import ACCESSIBILITY_CODES, BASE_URL, DEFAULT_LOCATION_TYPE, STATION_PREFIXES
 
 KEY_PATTERN = re.compile(r"^[0-9]+-[0-9]+$")
 POSTAL_CODE_PATTERN = re.compile(r"^[0-9]{5}$")
@@ -34,7 +34,7 @@ def build_station_id(postal_code: str, station_number: str, location_type: str =
     return f"{prefix}-{int(postal_code)}{station_number}"
 
 
-def parse_station(payload: object, key: str) -> dict:
+def parse_station(payload: object, key: str, *, require_counts: bool = True) -> dict:
     """Validate a location and keep only values needed by entities."""
     if not isinstance(payload, dict) or payload.get("primaryKeyPF") != key:
         raise PackstationError("DHL returned an unexpected location")
@@ -45,18 +45,29 @@ def parse_station(payload: object, key: str) -> dict:
         raise PackstationError("Station ID prefix does not match the station type")
     status = payload.get("liveStatus")
     if not isinstance(status, dict):
-        raise PackstationError("Live compartment data is unavailable")
+        if require_counts:
+            raise PackstationError("Live compartment data is unavailable")
+        status = {}
     counts = {}
     for size, field in SIZES.items():
         value = status.get(field)
         counts[size] = value if type(value) is int and value >= 0 else None
-    if all(value is None for value in counts.values()):
+    if require_counts and all(value is None for value in counts.values()):
         raise PackstationError("No live compartment counts were returned")
     timestamp = status.get("sourceTimestamp")
     try:
         updated = datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%S%z")
     except (TypeError, ValueError):
         updated = None
+
+    codes = payload.get("pfAccessibilitytypes")
+    if not isinstance(codes, list):
+        codes = []
+    accessibility = {}
+    for attribute, code in ACCESSIBILITY_CODES.items():
+        reported = code in codes and f"{code}_UNKNOWN" not in codes
+        accessibility[attribute] = True if reported else None
+
     return {
         "location_type": location_type,
         "name": payload.get("locationName") or payload.get("keyWord") or key,
@@ -64,11 +75,12 @@ def parse_station(payload: object, key: str) -> dict:
         "station_number": payload.get("primaryKeyZipRegion"),
         "address": ", ".join(filter(None, [" ".join(filter(None, [payload.get("street"), payload.get("houseNo")])), " ".join(filter(None, [payload.get("zipCode"), payload.get("city")]))])),
         "counts": counts,
+        "accessibility": accessibility,
         "updated": updated,
     }
 
 
-async def fetch_station(session, key: str) -> dict:
+async def fetch_station(session, key: str, *, require_counts: bool = True) -> dict:
     """Fetch one station. A 204 or 404 means its key is unknown."""
     if not KEY_PATTERN.fullmatch(key):
         raise PackstationError("Invalid station ID")
@@ -77,7 +89,7 @@ async def fetch_station(session, key: str) -> dict:
             if response.status == 204 or response.status == 404:
                 raise StationNotFoundError("Station ID was not found")
             response.raise_for_status()
-            return parse_station(await response.json(), key)
+            return parse_station(await response.json(), key, require_counts=require_counts)
     except (ClientError, TimeoutError, ValueError) as error:
         raise PackstationError(str(error)) from error
 

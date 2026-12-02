@@ -1,10 +1,9 @@
 """Free compartment count sensors."""
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DEFAULT_LOCATION_TYPE, DOMAIN, STATION_NAMES
+from .const import DOMAIN
+from .entity import StationEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -13,29 +12,18 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(PackstationSensor(coordinator, entry.data["station_id"], size) for size in ("s", "m", "l", "xl", "total"))
 
 
-class PackstationSensor(CoordinatorEntity, SensorEntity):
+class PackstationSensor(StationEntity, SensorEntity):
     """One free compartment count."""
 
     _attr_icon = "mdi:package-variant"
-    _attr_has_entity_name = True
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 0
 
     def __init__(self, coordinator, station_id, size):
-        super().__init__(coordinator)
+        super().__init__(coordinator, station_id)
         self._size = size
         self._attr_unique_id = f"{station_id}_{size}"
         self._attr_translation_key = f"free_{size}"
-        location_type = coordinator.data.get("location_type", DEFAULT_LOCATION_TYPE)
-        model = STATION_NAMES[location_type]
-        name = coordinator.data["name"] if location_type == DEFAULT_LOCATION_TYPE else station_id[-3:]
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, station_id)},
-            name=f"DHL {model} {name}",
-            manufacturer="DHL",
-            model=model,
-            configuration_url=f"https://www.dhl.de/de/privatkunden/dhl-standorte-finden.html?primaryKeyPF={station_id}",
-        )
 
     @property
     def native_value(self):

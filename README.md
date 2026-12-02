@@ -38,11 +38,13 @@ Ordner `custom_components/dhl_packstation_availability` nach `<config>/custom_co
 
 ## Einrichten
 
-In **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **DHL Packstation Availability** suchen. Stationstyp auswählen (Voreinstellung **Packstation**) und Postleitzahl sowie Stationsnummer eingeben. Für jede weitere Station die Integration erneut hinzufügen. Jede Station hat einen eigenen Endpunkt und fünf eigene Sensoren; dieselbe Station kann nur einmal eingerichtet werden. Bereits mit einer Postfinder-ID eingerichtete Stationen funktionieren nach dem Update weiter.
+In **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **DHL Packstation Availability** suchen. Stationstyp auswählen (Voreinstellung **Packstation**) und Postleitzahl sowie Stationsnummer eingeben. Für jede weitere Station die Integration erneut hinzufügen. Jede Station hat einen eigenen Endpunkt und eigene Entitäten. Du kannst dieselbe Station nur einmal einrichten. Bereits mit einer Postfinder-ID eingerichtete Stationen funktionieren nach dem Update weiter.
 
 ## Auslesen
 
-Pro Station entstehen fünf Sensoren: **Freie Fächer S**, **M**, **L**, **XL** und **gesamt**. Entitäts-IDs legt Home Assistant anhand des Stationsnamens fest. Die genaue ID steht unter **Einstellungen → Geräte & Dienste → Entitäten**. Sensorattribute `source_timestamp` und `address` zeigen Zeitpunkt der DHL-Quelldaten und Standortadresse. `0` bedeutet kein freies Fach. Fehlt eine Größe in der DHL-Antwort, ist ihr Sensor `unavailable`; Gesamt ist dann ebenfalls `unavailable`.
+Pro Station entstehen fünf Fachsensoren: **Freie Fächer S**, **M**, **L**, **XL** und **gesamt**. Entitäts-IDs legt Home Assistant anhand des Stationsnamens fest. Die genaue ID steht unter **Einstellungen → Geräte & Dienste → Entitäten**. Sensorattribute `source_timestamp` und `address` zeigen Zeitpunkt der DHL-Quelldaten und Standortadresse. `0` bedeutet kein freies Fach. Fehlt eine Größe in der DHL-Antwort, ist ihr Sensor `unavailable`; Gesamt ist dann ebenfalls `unavailable`.
+
+Zwei Binärsensoren zeigen, ob DHL den Zugang und die Bedienung als barrierefrei meldet. Bei fehlender Bestätigung zeigt Home Assistant **Unbekannt**. Die Entitätsdetails erklären bestätigte Angaben. Beide Angaben aktualisieren sich bei demselben Abruf wie die Fachzahlen.
 
 Die Fachzahlen sind numerische Messwerte (`state_class: measurement`) mit einer empfohlenen Anzeige ohne Nachkommastellen. Home Assistant kann sie in der Detailansicht als Verlauf darstellen und Minimum, Maximum und Mittelwert als Statistik aufzeichnen, sofern Recorder und Statistikaufzeichnung aktiv sind. Neue Langzeitstatistiken entstehen ab der Erfassung mit dieser Sensorklasse; sie werden nicht rückwirkend aus alten Zustandsdaten ergänzt.
 

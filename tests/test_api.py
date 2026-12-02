@@ -71,6 +71,54 @@ class ParseStationTest(unittest.TestCase):
         self.assertEqual(station["counts"], {"s": 0, "m": 2, "l": None, "xl": None})
         self.assertIsNotNone(station["updated"])
 
+    def test_accessibility_codes_are_independent(self):
+        key = "1-9633708"
+        payload = {
+            "primaryKeyPF": key,
+            "locationType": "PACKSTATION",
+            "liveStatus": {"freeCompartmentsS": 0},
+        }
+        cases = (
+            (["ACCESS", "OPERATION"], True, True),
+            (["ACCESS", "OPERATION_UNKNOWN"], True, None),
+            (["OPERATION"], None, True),
+            (["ACCESS_UNKNOWN", "OPERATION_UNKNOWN"], None, None),
+            (["ACCESS", "ACCESS_UNKNOWN"], None, None),
+            (["FUTURE_CODE"], None, None),
+            ([], None, None),
+            ("ACCESS", None, None),
+            (None, None, None),
+        )
+        for codes, access, operation in cases:
+            with self.subTest(codes=codes):
+                result = parse_station({**payload, "pfAccessibilitytypes": codes}, key)
+                self.assertEqual(result["accessibility"], {
+                    "barrier_free_access": access,
+                    "barrier_free_operation": operation,
+                })
+        self.assertEqual(parse_station(payload, key)["accessibility"], {
+            "barrier_free_access": None,
+            "barrier_free_operation": None,
+        })
+
+    def test_polling_keeps_accessibility_when_live_counts_are_missing(self):
+        key = "1-9633708"
+        station = {
+            "primaryKeyPF": key,
+            "locationType": "PACKSTATION",
+            "pfAccessibilitytypes": ["ACCESS", "OPERATION_UNKNOWN"],
+        }
+        for payload in (station, {**station, "liveStatus": {}}):
+            with self.subTest(payload=payload):
+                with self.assertRaises(PackstationError):
+                    parse_station(payload, key)
+                result = parse_station(payload, key, require_counts=False)
+                self.assertEqual(result["counts"], {"s": None, "m": None, "l": None, "xl": None})
+                self.assertEqual(result["accessibility"], {
+                    "barrier_free_access": True,
+                    "barrier_free_operation": None,
+                })
+
     def test_deinfach_uses_the_same_counts_and_timestamp(self):
         payload = {
             "primaryKeyPF": "13-12345101", "locationType": "DEIN_FACH",

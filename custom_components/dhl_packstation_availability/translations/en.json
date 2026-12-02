@@ -24,6 +24,28 @@
       "free_l": {"name": "Free compartments L"},
       "free_xl": {"name": "Free compartments XL"},
       "free_total": {"name": "Free compartments total"}
+    },
+    "binary_sensor": {
+      "barrier_free_access": {
+        "name": "Barrier-free access",
+        "state": {"on": "Yes"},
+        "state_attributes": {
+          "accessibility_description": {
+            "name": "DHL description",
+            "state": {"confirmed": "Step-free access with a wide approach"}
+          }
+        }
+      },
+      "barrier_free_operation": {
+        "name": "Barrier-free operation",
+        "state": {"on": "Yes"},
+        "state_attributes": {
+          "accessibility_description": {
+            "name": "DHL description",
+            "state": {"confirmed": "Low controls with accessibility aids"}
+          }
+        }
+      }
     }
   }
 }
