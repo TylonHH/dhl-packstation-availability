@@ -26,13 +26,21 @@
       "free_total": {"name": "Freie Fächer gesamt"},
       "capacity": {"name": "Fächerkapazität laut DHL"},
       "last_probable_emptying": {"name": "Letzte vermutete Leerung"},
+      "last_probable_filling": {"name": "Letzte vermutete Befüllung"},
       "average_monday": {"name": "Vermutete Leerung Ø Montag"},
       "average_tuesday": {"name": "Vermutete Leerung Ø Dienstag"},
       "average_wednesday": {"name": "Vermutete Leerung Ø Mittwoch"},
       "average_thursday": {"name": "Vermutete Leerung Ø Donnerstag"},
       "average_friday": {"name": "Vermutete Leerung Ø Freitag"},
       "average_saturday": {"name": "Vermutete Leerung Ø Samstag"},
-      "average_sunday": {"name": "Vermutete Leerung Ø Sonntag"}
+      "average_sunday": {"name": "Vermutete Leerung Ø Sonntag"},
+      "filling_average_monday": {"name": "Vermutete Befüllung Ø Montag"},
+      "filling_average_tuesday": {"name": "Vermutete Befüllung Ø Dienstag"},
+      "filling_average_wednesday": {"name": "Vermutete Befüllung Ø Mittwoch"},
+      "filling_average_thursday": {"name": "Vermutete Befüllung Ø Donnerstag"},
+      "filling_average_friday": {"name": "Vermutete Befüllung Ø Freitag"},
+      "filling_average_saturday": {"name": "Vermutete Befüllung Ø Samstag"},
+      "filling_average_sunday": {"name": "Vermutete Befüllung Ø Sonntag"}
     },
     "binary_sensor": {
       "barrier_free_access": {

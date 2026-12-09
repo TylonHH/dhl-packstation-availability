@@ -71,6 +71,42 @@ class HistoryTest(unittest.TestCase):
         history.observe(station(summer_monday + timedelta(minutes=15), 5))
         self.assertEqual(history.summary()["averages"][0]["time"], "10:15")
 
+    def test_filling_is_independent_and_persists_without_duplicate(self):
+        history = history_module.EmptyingHistory()
+        start = datetime(2026, 12, 7, 9, 0, tzinfo=timezone.utc)
+        history.observe(station(start, 20))
+        filling = start + timedelta(minutes=15)
+        history.observe(station(filling, 14))
+        self.assertIsNone(history.summary()["last"])
+        self.assertEqual(history.filling_summary()["last"], filling)
+        self.assertEqual(history.filling_summary()["averages"][0], {"time": "10:15", "samples": 1})
+
+        history.observe(station(filling + timedelta(minutes=15), 20))
+        self.assertIsNotNone(history.summary()["last"])
+        history.observe(station(filling + timedelta(minutes=30), 10))
+        self.assertEqual(history.filling_summary()["averages"][0]["samples"], 1)
+
+        restored = history_module.EmptyingHistory(history.as_dict())
+        self.assertFalse(restored.observe(station(filling + timedelta(minutes=30), 10)))
+        self.assertEqual(restored.filling_summary(), history.filling_summary())
+        self.assertEqual(restored.summary(), history.summary())
+
+    def test_filling_rejects_missing_stale_and_gapped_samples(self):
+        history = history_module.EmptyingHistory()
+        start = datetime(2026, 12, 7, 9, 0, tzinfo=timezone.utc)
+        history.observe(station(start, 20))
+        self.assertFalse(history.observe(station(start, 0)))
+        history.observe(station(start + timedelta(minutes=15), None))
+        history.observe(station(start + timedelta(minutes=30), 5))
+        history.observe(station(start + timedelta(hours=2), 0))
+        self.assertIsNone(history.filling_summary()["last"])
+
+    def test_old_store_data_still_retains_emptying(self):
+        event = datetime(2026, 12, 7, 9, 15, tzinfo=timezone.utc)
+        history = history_module.EmptyingHistory({"events": [event.isoformat()]})
+        self.assertEqual(history.summary()["last"], event)
+        self.assertIsNone(history.filling_summary()["last"])
+
 
 if __name__ == "__main__":
     unittest.main()

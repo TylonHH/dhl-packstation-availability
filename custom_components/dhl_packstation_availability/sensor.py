@@ -9,12 +9,15 @@ WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", 
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    """Create compartment, capacity, and estimated emptying sensors."""
+    """Create compartment, capacity, and estimated activity sensors."""
     coordinator = hass.data[DOMAIN][entry.entry_id]
     station_id = entry.data["station_id"]
     entities = [PackstationSensor(coordinator, station_id, size) for size in ("s", "m", "l", "xl", "total")]
-    entities.extend(StationInfoSensor(coordinator, station_id, key) for key in ("capacity", "last_probable_emptying"))
+    entities.extend(StationInfoSensor(coordinator, station_id, key)
+                    for key in ("capacity", "last_probable_emptying", "last_probable_filling"))
     entities.extend(StationInfoSensor(coordinator, station_id, f"average_{day}", index)
+                    for index, day in enumerate(WEEKDAYS))
+    entities.extend(StationInfoSensor(coordinator, station_id, f"filling_average_{day}", index)
                     for index, day in enumerate(WEEKDAYS))
     async_add_entities(entities)
 
@@ -53,7 +56,7 @@ class PackstationSensor(StationEntity, SensorEntity):
 
 
 class StationInfoSensor(StationEntity, SensorEntity):
-    """DHL capacity or a locally estimated emptying time."""
+    """DHL capacity or a locally estimated activity time."""
 
     def __init__(self, coordinator, station_id, key, weekday=None):
         super().__init__(coordinator, station_id)
@@ -62,7 +65,7 @@ class StationInfoSensor(StationEntity, SensorEntity):
         self._attr_unique_id = f"{station_id}_{key}"
         self._attr_translation_key = key
         self._attr_icon = "mdi:package-variant-closed" if key == "capacity" else "mdi:clock-outline"
-        if key == "last_probable_emptying":
+        if key in ("last_probable_emptying", "last_probable_filling"):
             self._attr_device_class = SensorDeviceClass.TIMESTAMP
 
     @property
@@ -71,7 +74,7 @@ class StationInfoSensor(StationEntity, SensorEntity):
         data = self.coordinator.data
         if self._key == "capacity":
             return data["capacity"]
-        estimate = data["estimated_emptying"]
+        estimate = data["estimated_filling" if "filling" in self._key else "estimated_emptying"]
         if self._weekday is None:
             return estimate["last"]
         return estimate["averages"][self._weekday]["time"]
@@ -81,6 +84,7 @@ class StationInfoSensor(StationEntity, SensorEntity):
         """Show how many observations support a weekday estimate."""
         if self._weekday is None:
             return None
-        return {"samples": self.coordinator.data["estimated_emptying"]["averages"][self._weekday]["samples"],
+        kind = "estimated_filling" if "filling" in self._key else "estimated_emptying"
+        return {"samples": self.coordinator.data[kind]["averages"][self._weekday]["samples"],
                 "window_days": 90}
 

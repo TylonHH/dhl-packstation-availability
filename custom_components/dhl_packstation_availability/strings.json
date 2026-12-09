@@ -26,13 +26,21 @@
       "free_total": {"name": "Free compartments total"},
       "capacity": {"name": "DHL compartment capacity"},
       "last_probable_emptying": {"name": "Last probable clearing"},
+      "last_probable_filling": {"name": "Last probable filling"},
       "average_monday": {"name": "Average probable clearing time Monday"},
       "average_tuesday": {"name": "Average probable clearing time Tuesday"},
       "average_wednesday": {"name": "Average probable clearing time Wednesday"},
       "average_thursday": {"name": "Average probable clearing time Thursday"},
       "average_friday": {"name": "Average probable clearing time Friday"},
       "average_saturday": {"name": "Average probable clearing time Saturday"},
-      "average_sunday": {"name": "Average probable clearing time Sunday"}
+      "average_sunday": {"name": "Average probable clearing time Sunday"},
+      "filling_average_monday": {"name": "Average probable filling time Monday"},
+      "filling_average_tuesday": {"name": "Average probable filling time Tuesday"},
+      "filling_average_wednesday": {"name": "Average probable filling time Wednesday"},
+      "filling_average_thursday": {"name": "Average probable filling time Thursday"},
+      "filling_average_friday": {"name": "Average probable filling time Friday"},
+      "filling_average_saturday": {"name": "Average probable filling time Saturday"},
+      "filling_average_sunday": {"name": "Average probable filling time Sunday"}
     },
     "binary_sensor": {
       "barrier_free_access": {

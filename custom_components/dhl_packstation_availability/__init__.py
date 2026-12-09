@@ -30,6 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if history.observe(station):
             await store.async_save(history.as_dict())
         station["estimated_emptying"] = history.summary()
+        station["estimated_filling"] = history.filling_summary()
         return station
 
     coordinator = DataUpdateCoordinator(
