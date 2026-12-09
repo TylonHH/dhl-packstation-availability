@@ -61,7 +61,7 @@ Danke an @TylonHH für die Umsetzung in [PR #15](https://github.com/TylonHH/dhl-
 
 * expose DHL station accessibility ([#13](https://github.com/TylonHH/dhl-packstation-availability/issues/13)) ([0810b99](https://github.com/TylonHH/dhl-packstation-availability/commit/0810b992ab43c01efcc79ca77acad788edea2137)), closes [#8](https://github.com/TylonHH/dhl-packstation-availability/issues/8)
 
-## [0.3.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.2.0...v0.3.0) (2026-11-21)
+## [0.3.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.2.4...v0.3.0) (2026-11-21)
 
 
 ### Neue Funktionen
