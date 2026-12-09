@@ -4,11 +4,28 @@
 
 ## [0.5.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.4.0...v0.5.0) (2026-12-09)
 
+### Neu: Fächerkapazität und vermutete Leerungszeiten
 
-### Neue Funktionen
+- **Fächerkapazität laut DHL** zeigt, wie viele Fächer DHL für die Station meldet. Das ist keine garantierte Höchstzahl an Paketen. Fehlt eine gültige Angabe, bleibt der Wert **Unbekannt**.
+- **Letzte vermutete Leerung** zeigt, wann DHL zuletzt einen passenden Anstieg der freien Fächer gemeldet hat. Sieben weitere Sensoren zeigen für Montag bis Sonntag die durchschnittliche Uhrzeit aus den letzten 90 Tagen in `Europe/Berlin`. Das Attribut `samples` nennt die Zahl der Beobachtungen für den jeweiligen Wochentag.
 
-* estimate station clearing times and show DHL capacity ([bf7bf9c](https://github.com/TylonHH/dhl-packstation-availability/commit/bf7bf9c76b8292c78dd07c0ad770624b53cfb7ec))
-* Fächerkapazität und vermutete Leerungszeiten anzeigen ([#15](https://github.com/TylonHH/dhl-packstation-availability/issues/15)) ([bf7bf9c](https://github.com/TylonHH/dhl-packstation-availability/commit/bf7bf9c76b8292c78dd07c0ad770624b53cfb7ec))
+Die Integration vergleicht zwei vollständige Fachmeldungen mit aufsteigenden DHL-Zeitstempeln und höchstens 30 Minuten Abstand. Der Anstieg muss mindestens fünf Fächer **und** mindestens 10 % der Kapazität betragen. Fehlt die Kapazität, dienen die beobachteten freien Fachzahlen als Bezugsgröße. Pro Station zählt höchstens ein Ereignis je Berliner Kalendertag.
+
+**DHL bestätigt keine Leerung.** Mehrere Kundenabholungen können denselben Anstieg verursachen. Die Uhrzeit bezeichnet die Beobachtung, nicht den tatsächlichen Leerungszeitpunkt; die Mittelwerte sind kein Fahrplan.
+
+### Bestehende Installationen
+
+In HACS auf **v0.5.0** aktualisieren und Home Assistant neu starten. Die neun neuen Sensoren erscheinen am bestehenden Stationsgerät; eine erneute Einrichtung ist nicht nötig. Bis zur ersten passenden Beobachtung bleibt der Leerungszeitpunkt **Unbekannt**. Jeder Wochentag braucht eine eigene Beobachtung. Messbasis und Verlauf bleiben pro Station lokal über Neustarts hinweg erhalten; alte DHL-Daten werden nicht nachträglich eingelesen.
+
+### Danke
+
+Danke an @TylonHH für die Umsetzung in [PR #15](https://github.com/TylonHH/dhl-packstation-availability/pull/15). Die ursprüngliche Idee zur Integration stammt von [flotomation](https://www.instagram.com/flotomation/).
+
+### Prüfung
+
+32 Unit-Tests bestanden jeweils mit Voluptuous und Probatio, vier Integrationstests mit Home Assistant 2026.2.3 in Docker. CI, HACS und Hassfest waren auf PR #15 grün.
+
+[Vollständiger Versionsvergleich](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.4.0...v0.5.0)
 
 ## [0.4.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.3.0...v0.4.0) (2026-12-09)
 
@@ -38,7 +55,7 @@
 - **Horizontal:** Kompakte S/M/L/XL-Chips, die bei wenig Platz automatisch umbrechen.
 - **Vertikal:** Vier Kacheln in zwei Spalten; die Spaltenzahl lässt sich auf eine oder vier ändern.
 - Beide Varianten zeigen freie Fächer, Gesamtzahl, Adresse und den DHL-Datenstand. Unbekannte Werte bleiben von `0` unterscheidbar; nach 30 Minuten ohne neue Quelldaten erscheint eine Warnung.
-- Anleitung zum Einsetzen der eigenen Sensoren und Einfügen als manuelle Dashboard-Karte. Keine zusätzlichen Helfer, keine Layout Card und kein Card Mod erforderlich. Die Beispiele wurden mit Mushroom v5.2.3 geprüft.
+- Anleitung zum Einsetzen der eigenen Sensoren und Einfügen als manuelle Dashboard-Karte. Die Beispiele wurden mit Mushroom v5.2.3 geprüft.
 
 ### Beispiele verwenden
 
@@ -66,7 +83,7 @@ Die Karten werden nicht automatisch im Dashboard angelegt. Dieses Release ergän
 
 ### Fehlerbehebungen
 
-* prepare Marketplace catalog validation ([#1](https://github.com/TylonHH/dhl-packstation-availability/issues/1)) ([d3eaffa](https://github.com/TylonHH/dhl-packstation-availability/commit/d3eaffafc3aae48653bf7d51a66747569f3d981a))
+* prepare Marketplace catalog validation ([#1](https://github.com/TylonHH/dhl-packstation-availability/issues/1)) ([d3eaffa](https://github.com/TylonHH/dhl-packstation-availability/commit/d3eaffa3a8dad485ac7725243c62afc26545))
 
 ## [0.2.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.1.1...v0.2.0) (2026-11-13)
 
