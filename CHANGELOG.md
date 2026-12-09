@@ -2,6 +2,14 @@
 
 Änderungen erscheinen hier nach Version. Die GitHub-Releases enthalten dieselben Hinweise.
 
+## [0.5.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+
+### Neue Funktionen
+
+* estimate station clearing times and show DHL capacity ([bf7bf9c](https://github.com/TylonHH/dhl-packstation-availability/commit/bf7bf9c76b8292c78dd07c0ad770624b53cfb7ec))
+* Fächerkapazität und vermutete Leerungszeiten anzeigen ([#15](https://github.com/TylonHH/dhl-packstation-availability/issues/15)) ([bf7bf9c](https://github.com/TylonHH/dhl-packstation-availability/commit/bf7bf9c76b8292c78dd07c0ad770624b53cfb7ec))
+
 ## [0.4.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.3.0...v0.4.0) (2026-12-09)
 
 
