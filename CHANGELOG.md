@@ -2,6 +2,14 @@
 
 Änderungen erscheinen hier nach Version. Die GitHub-Releases enthalten dieselben Hinweise.
 
+## [0.6.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.5.0...v0.6.0) (2026-12-09)
+
+
+### Neue Funktionen
+
+* estimate station filling times by weekday ([8b51f2f](https://github.com/TylonHH/dhl-packstation-availability/commit/8b51f2f4726af3989560393e80b0fc3ba27e1fd2))
+* Vermutete Befüllungen und Durchschnittszeiten je Wochentag anzeigen ([#17](https://github.com/TylonHH/dhl-packstation-availability/issues/17)) ([8b51f2f](https://github.com/TylonHH/dhl-packstation-availability/commit/8b51f2f4726af3989560393e80b0fc3ba27e1fd2))
+
 ## [0.5.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.4.0...v0.5.0) (2026-12-09)
 
 ### Neu: Fächerkapazität und vermutete Leerungszeiten
