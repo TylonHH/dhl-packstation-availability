@@ -1,4 +1,4 @@
-"""Check numeric sensor metadata without a running Home Assistant instance."""
+"""Check station entities without a running Home Assistant instance."""
 
 import importlib.util
 import sys
@@ -32,15 +32,20 @@ class CoordinatorEntity:
 sensor_base = types.ModuleType("homeassistant.components.sensor")
 sensor_base.SensorEntity = SensorEntity
 sensor_base.SensorStateClass = types.SimpleNamespace(MEASUREMENT="measurement")
+binary_sensor_base = types.ModuleType("homeassistant.components.binary_sensor")
+binary_sensor_base.BinarySensorEntity = object
 entity_base = types.ModuleType("homeassistant.helpers.entity")
 entity_base.DeviceInfo = dict
 coordinator_base = types.ModuleType("homeassistant.helpers.update_coordinator")
 coordinator_base.CoordinatorEntity = CoordinatorEntity
 spec = importlib.util.spec_from_file_location("packstation_test.sensor", ROOT / "sensor.py")
 sensor_module = importlib.util.module_from_spec(spec)
-with patch.dict(sys.modules, {module.__name__: module
-                             for module in (sensor_base, entity_base, coordinator_base)}):
+binary_spec = importlib.util.spec_from_file_location("packstation_test.binary_sensor", ROOT / "binary_sensor.py")
+binary_sensor_module = importlib.util.module_from_spec(binary_spec)
+stubs = (sensor_base, binary_sensor_base, entity_base, coordinator_base)
+with patch.dict(sys.modules, {module.__name__: module for module in stubs}):
     spec.loader.exec_module(sensor_module)
+    binary_spec.loader.exec_module(binary_sensor_module)
 
 
 class SensorTest(unittest.TestCase):
@@ -91,3 +96,28 @@ class SensorTest(unittest.TestCase):
         self.coordinator.last_update_success = False
         sensor = sensor_module.PackstationSensor(self.coordinator, "1-23611202", "m")
         self.assertFalse(sensor.available)
+
+
+class AccessibilitySensorTest(unittest.IsolatedAsyncioTestCase):
+    async def test_setup_shares_device_and_preserves_unknown(self):
+        station_id = "13-83022601"
+        coordinator = types.SimpleNamespace(data={
+            "location_type": "DEIN_FACH",
+            "accessibility": {"barrier_free_access": True, "barrier_free_operation": None},
+        }, last_update_success=True)
+        hass = types.SimpleNamespace(data={binary_sensor_module.DOMAIN: {"entry": coordinator}})
+        entry = types.SimpleNamespace(entry_id="entry", data={"station_id": station_id})
+
+        entities = []
+        await binary_sensor_module.async_setup_entry(hass, entry, entities.extend)
+        access, operation = entities
+
+        self.assertEqual(access._attr_unique_id, f"{station_id}_barrier_free_access")
+        self.assertEqual(operation._attr_unique_id, f"{station_id}_barrier_free_operation")
+        total = sensor_module.PackstationSensor(coordinator, station_id, "total")
+        self.assertEqual(access._attr_device_info, total._attr_device_info)
+        self.assertEqual(operation._attr_device_info, total._attr_device_info)
+        self.assertIs(access.is_on, True)
+        self.assertIsNone(operation.is_on)
+        self.assertEqual(access.extra_state_attributes, {"accessibility_description": "confirmed"})
+        self.assertEqual(operation.extra_state_attributes, {"accessibility_description": None})

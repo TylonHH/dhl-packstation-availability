@@ -24,6 +24,28 @@
       "free_l": {"name": "Freie Fächer L"},
       "free_xl": {"name": "Freie Fächer XL"},
       "free_total": {"name": "Freie Fächer gesamt"}
+    },
+    "binary_sensor": {
+      "barrier_free_access": {
+        "name": "Barrierefrei erreichbar",
+        "state": {"on": "Ja"},
+        "state_attributes": {
+          "accessibility_description": {
+            "name": "DHL-Beschreibung",
+            "state": {"confirmed": "Stufenloser Zugang mit breitem Weg"}
+          }
+        }
+      },
+      "barrier_free_operation": {
+        "name": "Barrierefrei bedienbar",
+        "state": {"on": "Ja"},
+        "state_attributes": {
+          "accessibility_description": {
+            "name": "DHL-Beschreibung",
+            "state": {"confirmed": "Niedrige Bedienelemente mit Bedienhilfen"}
+          }
+        }
+      }
     }
   }
 }

@@ -11,6 +11,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import PackstationError, fetch_station
 from .const import DOMAIN, SCAN_INTERVAL
 
+PLATFORMS = ["sensor", "binary_sensor"]
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up one Packstation."""
@@ -18,7 +20,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async def update():
         try:
-            return await fetch_station(session, entry.data["station_id"])
+            return await fetch_station(session, entry.data["station_id"], require_counts=False)
         except PackstationError as error:
             raise UpdateFailed(str(error)) from error
 
@@ -30,13 +32,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not coordinator.last_update_success:
         raise ConfigEntryNotReady(coordinator.last_exception)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
-    await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload one Packstation."""
-    if await hass.config_entries.async_unload_platforms(entry, ["sensor"]):
+    if await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         hass.data[DOMAIN].pop(entry.entry_id)
         return True
     return False
