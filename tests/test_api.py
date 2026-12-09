@@ -71,6 +71,18 @@ class ParseStationTest(unittest.TestCase):
         self.assertEqual(station["counts"], {"s": 0, "m": 2, "l": None, "xl": None})
         self.assertIsNotNone(station["updated"])
 
+    def test_capacity_is_only_read_from_valid_dhl_metadata(self):
+        payload = {
+            "primaryKeyPF": "1-23611202", "locationType": "PACKSTATION",
+            "liveStatus": {"freeCompartmentsS": 0},
+        }
+        self.assertIsNone(parse_station(payload, "1-23611202")["capacity"])
+        for value, expected in (("69", 69), (69, 69), ("0", None), ("unknown", None), (True, None)):
+            with self.subTest(value=value):
+                result = parse_station({**payload, "pfOtherinfos": [{"type": "capacity", "content": value}]},
+                                       "1-23611202")
+                self.assertEqual(result["capacity"], expected)
+
     def test_accessibility_codes_are_independent(self):
         key = "1-9633708"
         payload = {

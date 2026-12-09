@@ -32,6 +32,7 @@ class CoordinatorEntity:
 sensor_base = types.ModuleType("homeassistant.components.sensor")
 sensor_base.SensorEntity = SensorEntity
 sensor_base.SensorStateClass = types.SimpleNamespace(MEASUREMENT="measurement")
+sensor_base.SensorDeviceClass = types.SimpleNamespace(TIMESTAMP="timestamp")
 binary_sensor_base = types.ModuleType("homeassistant.components.binary_sensor")
 binary_sensor_base.BinarySensorEntity = object
 entity_base = types.ModuleType("homeassistant.helpers.entity")
@@ -96,6 +97,28 @@ class SensorTest(unittest.TestCase):
         self.coordinator.last_update_success = False
         sensor = sensor_module.PackstationSensor(self.coordinator, "1-23611202", "m")
         self.assertFalse(sensor.available)
+
+    def test_capacity_and_estimated_times_share_station_device(self):
+        from datetime import datetime, timezone
+
+        event = datetime(2026, 12, 7, 9, 15, tzinfo=timezone.utc)
+        self.coordinator.data.update(capacity=69, estimated_emptying={
+            "last": event, "averages": {day: {"time": "10:15" if day == 0 else None,
+                                         "samples": 1 if day == 0 else 0} for day in range(7)},
+        })
+        station_id = "1-23611202"
+        capacity = sensor_module.StationInfoSensor(self.coordinator, station_id, "capacity")
+        last = sensor_module.StationInfoSensor(self.coordinator, station_id, "last_probable_emptying")
+        monday = sensor_module.StationInfoSensor(self.coordinator, station_id, "average_monday", 0)
+        tuesday = sensor_module.StationInfoSensor(self.coordinator, station_id, "average_tuesday", 1)
+        self.assertEqual(capacity.native_value, 69)
+        self.assertEqual(last.native_value, event)
+        self.assertEqual(last._attr_device_class, "timestamp")
+        self.assertEqual(monday.native_value, "10:15")
+        self.assertEqual(monday.extra_state_attributes, {"samples": 1, "window_days": 90})
+        self.assertIsNone(tuesday.native_value)
+        self.assertEqual(capacity._attr_device_info, last._attr_device_info)
+        self.assertEqual(last._attr_unique_id, f"{station_id}_last_probable_emptying")
 
 
 class AccessibilitySensorTest(unittest.IsolatedAsyncioTestCase):

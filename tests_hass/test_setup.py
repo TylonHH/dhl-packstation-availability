@@ -27,7 +27,7 @@ def dhl_session(monkeypatch):
 
 def mock_station(
     session, station_id, location_type, postal_code, station_number, accessibility_codes=None,
-    *, include_live_status=True, http_status=200,
+    *, include_live_status=True, http_status=200, capacity=None, source_timestamp=None, free_s=0,
 ):
     payload = {
         "primaryKeyPF": station_id,
@@ -35,7 +35,7 @@ def mock_station(
         "zipCode": postal_code,
         "primaryKeyZipRegion": station_number,
         "liveStatus": {
-            "freeCompartmentsS": 0,
+            "freeCompartmentsS": free_s,
             "freeCompartmentsM": 2,
             "freeCompartmentsL": 3,
             "freeCompartmentsXl": 4,
@@ -43,6 +43,10 @@ def mock_station(
     }
     if accessibility_codes is not None:
         payload["pfAccessibilitytypes"] = accessibility_codes
+    if capacity is not None:
+        payload["pfOtherinfos"] = [{"type": "capacity", "content": str(capacity)}]
+    if source_timestamp is not None:
+        payload["liveStatus"]["sourceTimestamp"] = source_timestamp
     if not include_live_status:
         del payload["liveStatus"]
     response = MagicMock()
@@ -164,3 +168,38 @@ async def test_existing_packstation_refreshes_both_platforms(hass, enable_custom
     assert translations[f"{access}.state_attributes.accessibility_description.state.confirmed"] == (
         "Stufenloser Zugang mit breitem Weg"
     )
+
+
+async def test_capacity_and_probable_emptying_survive_reload(hass, enable_custom_integrations, dhl_session):
+    station_id = "1-23611202"
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Packstation 202 (23611)",
+        data={"station_id": station_id, "postal_code": "23611", "station_number": "202"},
+        unique_id=station_id,
+    )
+    entry.add_to_hass(hass)
+    mock_station(dhl_session, station_id, "PACKSTATION", "23611", "202",
+                 capacity=69, source_timestamp="2026-12-07T10:00:00+0100")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    capacity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_capacity")
+    last_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_last_probable_emptying")
+    monday_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_average_monday")
+    assert hass.states.get(capacity_id).state == "69"
+    assert hass.states.get(last_id).state == "unknown"
+    assert hass.states.get(monday_id).state == "unknown"
+
+    mock_station(dhl_session, station_id, "PACKSTATION", "23611", "202",
+                 capacity=69, source_timestamp="2026-12-07T10:15:00+0100", free_s=8)
+    async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL + timedelta(seconds=1))
+    await hass.async_block_till_done()
+    assert hass.states.get(monday_id).state == "10:15"
+    assert hass.states.get(monday_id).attributes["samples"] == 1
+    assert hass.states.get(last_id).state.startswith("2026-12-07T09:15:00")
+
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(monday_id).state == "10:15"
+    assert hass.states.get(monday_id).attributes["samples"] == 1
