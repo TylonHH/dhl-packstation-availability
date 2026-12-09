@@ -4,11 +4,30 @@
 
 ## [0.6.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.5.0...v0.6.0) (2026-12-09)
 
+### Neu: Vermutete Befüllungszeiten
 
-### Neue Funktionen
+Jede Station erhält acht neue Sensoren:
 
-* estimate station filling times by weekday ([8b51f2f](https://github.com/TylonHH/dhl-packstation-availability/commit/8b51f2f4726af3989560393e80b0fc3ba27e1fd2))
-* Vermutete Befüllungen und Durchschnittszeiten je Wochentag anzeigen ([#17](https://github.com/TylonHH/dhl-packstation-availability/issues/17)) ([8b51f2f](https://github.com/TylonHH/dhl-packstation-availability/commit/8b51f2f4726af3989560393e80b0fc3ba27e1fd2))
+- **Letzte vermutete Befüllung** zeigt den DHL-Zeitstempel der letzten Beobachtung, bei der die Zahl freier Fächer deutlich gesunken ist.
+- **Durchschnittszeit je Wochentag:** Sieben Sensoren zeigen für Montag bis Sonntag die mittlere Uhrzeit in `Europe/Berlin` (`HH:MM`), berechnet aus dem lokalen Verlauf der letzten 90 Tage. Das Attribut `samples` zeigt, wie viele Beobachtungen in den jeweiligen Mittelwert eingehen. Ohne Beobachtung für diesen Wochentag bleibt der Wert **Unbekannt**.
+
+Die Integration vergleicht zwei vollständige Fachmeldungen mit aufsteigenden DHL-Zeitstempeln und höchstens 30 Minuten Abstand. Die Zahl freier Fächer muss um mindestens fünf Fächer **und** mindestens 10 % der Kapazität sinken. Fehlt die Kapazität, dienen die beobachteten freien Fachzahlen als Bezugsgröße. Pro Station und Berliner Kalendertag zählt höchstens eine vermutete Befüllung.
+
+**DHL bestätigt keine Zustellung.** Legen mehrere Kunden kurz nacheinander Pakete ein, kann die Fachzahl genauso sinken. Die angezeigte Uhrzeit gehört zur Beobachtung; sie ist weder ein Zustellnachweis für ein Paket noch ein Fahrplan.
+
+### Bestehende Installationen
+
+In HACS auf **v0.6.0** aktualisieren und Home Assistant neu starten. Die acht Sensoren erscheinen am bestehenden Stationsgerät. Gespeicherte Daten bleiben lesbar; die bisherigen Leerungssensoren und ihre Statistik bleiben erhalten. Die Befüllungsstatistik beginnt mit neuen Beobachtungen. Eine erneute Einrichtung ist nicht nötig.
+
+### Danke
+
+Danke an @TylonHH für die Umsetzung in [PR #17](https://github.com/TylonHH/dhl-packstation-availability/pull/17) und an [flotomation](https://www.instagram.com/flotomation/) für die ursprüngliche Idee zur Integration.
+
+### Prüfung
+
+Je 35 Unit-Tests mit Voluptuous und Probatio sowie vier Integrationstests mit Home Assistant 2026.2.3 in Docker bestanden. CI, HACS und Hassfest waren auf PR #17 grün.
+
+[Vollständiger Versionsvergleich](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.5.0...v0.6.0)
 
 ## [0.5.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.4.0...v0.5.0) (2026-12-09)
 
@@ -42,7 +61,7 @@ Danke an @TylonHH für die Umsetzung in [PR #15](https://github.com/TylonHH/dhl-
 
 * expose DHL station accessibility ([#13](https://github.com/TylonHH/dhl-packstation-availability/issues/13)) ([0810b99](https://github.com/TylonHH/dhl-packstation-availability/commit/0810b992ab43c01efcc79ca77acad788edea2137)), closes [#8](https://github.com/TylonHH/dhl-packstation-availability/issues/8)
 
-## [0.3.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.2.4...v0.3.0) (2026-11-21)
+## [0.3.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.2.0...v0.3.0) (2026-11-21)
 
 
 ### Neue Funktionen
