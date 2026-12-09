@@ -68,6 +68,17 @@ def parse_station(payload: object, key: str, *, require_counts: bool = True) -> 
         reported = code in codes and f"{code}_UNKNOWN" not in codes
         accessibility[attribute] = True if reported else None
 
+    capacity = None
+    other_info = payload.get("pfOtherinfos")
+    if isinstance(other_info, list):
+        for item in other_info:
+            if isinstance(item, dict) and item.get("type") == "capacity":
+                value = item.get("content")
+                if isinstance(value, (str, int)) and str(value).isdigit():
+                    number = int(value)
+                    capacity = number if number > 0 else None
+                break
+
     return {
         "location_type": location_type,
         "name": payload.get("locationName") or payload.get("keyWord") or key,
@@ -75,6 +86,7 @@ def parse_station(payload: object, key: str, *, require_counts: bool = True) -> 
         "station_number": payload.get("primaryKeyZipRegion"),
         "address": ", ".join(filter(None, [" ".join(filter(None, [payload.get("street"), payload.get("houseNo")])), " ".join(filter(None, [payload.get("zipCode"), payload.get("city")]))])),
         "counts": counts,
+        "capacity": capacity,
         "accessibility": accessibility,
         "updated": updated,
     }

@@ -1,15 +1,22 @@
 """Free compartment count sensors."""
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 
 from .const import DOMAIN
 from .entity import StationEntity
 
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    """Create four size sensors and one total sensor."""
+    """Create compartment, capacity, and estimated emptying sensors."""
     coordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(PackstationSensor(coordinator, entry.data["station_id"], size) for size in ("s", "m", "l", "xl", "total"))
+    station_id = entry.data["station_id"]
+    entities = [PackstationSensor(coordinator, station_id, size) for size in ("s", "m", "l", "xl", "total")]
+    entities.extend(StationInfoSensor(coordinator, station_id, key) for key in ("capacity", "last_probable_emptying"))
+    entities.extend(StationInfoSensor(coordinator, station_id, f"average_{day}", index)
+                    for index, day in enumerate(WEEKDAYS))
+    async_add_entities(entities)
 
 
 class PackstationSensor(StationEntity, SensorEntity):
@@ -43,4 +50,37 @@ class PackstationSensor(StationEntity, SensorEntity):
         """Expose source time and station address."""
         data = self.coordinator.data
         return {"source_timestamp": data["updated"].isoformat() if data["updated"] else None, "address": data["address"]}
+
+
+class StationInfoSensor(StationEntity, SensorEntity):
+    """DHL capacity or a locally estimated emptying time."""
+
+    def __init__(self, coordinator, station_id, key, weekday=None):
+        super().__init__(coordinator, station_id)
+        self._key = key
+        self._weekday = weekday
+        self._attr_unique_id = f"{station_id}_{key}"
+        self._attr_translation_key = key
+        self._attr_icon = "mdi:package-variant-closed" if key == "capacity" else "mdi:clock-outline"
+        if key == "last_probable_emptying":
+            self._attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self):
+        """Return a DHL value or an estimate, or unknown until observed."""
+        data = self.coordinator.data
+        if self._key == "capacity":
+            return data["capacity"]
+        estimate = data["estimated_emptying"]
+        if self._weekday is None:
+            return estimate["last"]
+        return estimate["averages"][self._weekday]["time"]
+
+    @property
+    def extra_state_attributes(self):
+        """Show how many observations support a weekday estimate."""
+        if self._weekday is None:
+            return None
+        return {"samples": self.coordinator.data["estimated_emptying"]["averages"][self._weekday]["samples"],
+                "window_days": 90}
 

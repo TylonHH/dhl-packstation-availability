@@ -23,7 +23,16 @@
       "free_m": {"name": "Free compartments M"},
       "free_l": {"name": "Free compartments L"},
       "free_xl": {"name": "Free compartments XL"},
-      "free_total": {"name": "Free compartments total"}
+      "free_total": {"name": "Free compartments total"},
+      "capacity": {"name": "DHL compartment capacity"},
+      "last_probable_emptying": {"name": "Last probable clearing"},
+      "average_monday": {"name": "Average probable clearing time Monday"},
+      "average_tuesday": {"name": "Average probable clearing time Tuesday"},
+      "average_wednesday": {"name": "Average probable clearing time Wednesday"},
+      "average_thursday": {"name": "Average probable clearing time Thursday"},
+      "average_friday": {"name": "Average probable clearing time Friday"},
+      "average_saturday": {"name": "Average probable clearing time Saturday"},
+      "average_sunday": {"name": "Average probable clearing time Sunday"}
     },
     "binary_sensor": {
       "barrier_free_access": {

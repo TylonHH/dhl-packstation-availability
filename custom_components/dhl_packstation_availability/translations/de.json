@@ -23,7 +23,16 @@
       "free_m": {"name": "Freie Fächer M"},
       "free_l": {"name": "Freie Fächer L"},
       "free_xl": {"name": "Freie Fächer XL"},
-      "free_total": {"name": "Freie Fächer gesamt"}
+      "free_total": {"name": "Freie Fächer gesamt"},
+      "capacity": {"name": "Fächerkapazität laut DHL"},
+      "last_probable_emptying": {"name": "Letzte vermutete Leerung"},
+      "average_monday": {"name": "Vermutete Leerung Ø Montag"},
+      "average_tuesday": {"name": "Vermutete Leerung Ø Dienstag"},
+      "average_wednesday": {"name": "Vermutete Leerung Ø Mittwoch"},
+      "average_thursday": {"name": "Vermutete Leerung Ø Donnerstag"},
+      "average_friday": {"name": "Vermutete Leerung Ø Freitag"},
+      "average_saturday": {"name": "Vermutete Leerung Ø Samstag"},
+      "average_sunday": {"name": "Vermutete Leerung Ø Sonntag"}
     },
     "binary_sensor": {
       "barrier_free_access": {
