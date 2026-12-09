@@ -55,7 +55,7 @@ Danke an @TylonHH für die Umsetzung in [PR #15](https://github.com/TylonHH/dhl-
 - **Horizontal:** Kompakte S/M/L/XL-Chips, die bei wenig Platz automatisch umbrechen.
 - **Vertikal:** Vier Kacheln in zwei Spalten; die Spaltenzahl lässt sich auf eine oder vier ändern.
 - Beide Varianten zeigen freie Fächer, Gesamtzahl, Adresse und den DHL-Datenstand. Unbekannte Werte bleiben von `0` unterscheidbar; nach 30 Minuten ohne neue Quelldaten erscheint eine Warnung.
-- Anleitung zum Einsetzen der eigenen Sensoren und Einfügen als manuelle Dashboard-Karte. Die Beispiele wurden mit Mushroom v5.2.3 geprüft.
+- Anleitung zum Einsetzen der eigenen Sensoren und Einfügen als manuelle Dashboard-Karte. Keine zusätzlichen Helfer, keine Layout Card und kein Card Mod erforderlich. Die Beispiele wurden mit Mushroom v5.2.3 geprüft.
 
 ### Beispiele verwenden
 
@@ -83,7 +83,7 @@ Die Karten werden nicht automatisch im Dashboard angelegt. Dieses Release ergän
 
 ### Fehlerbehebungen
 
-* prepare Marketplace catalog validation ([#1](https://github.com/TylonHH/dhl-packstation-availability/issues/1)) ([d3eaffa](https://github.com/TylonHH/dhl-packstation-availability/commit/d3eaffa3a8dad485ac7725243c62afc26545))
+* prepare Marketplace catalog validation ([#1](https://github.com/TylonHH/dhl-packstation-availability/issues/1)) ([d3eaffa](https://github.com/TylonHH/dhl-packstation-availability/commit/d3eaffafc3aae48653bf7d51a66747569f3d981a))
 
 ## [0.2.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.1.1...v0.2.0) (2026-11-13)
 
