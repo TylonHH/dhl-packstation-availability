@@ -170,7 +170,7 @@ async def test_existing_packstation_refreshes_both_platforms(hass, enable_custom
     )
 
 
-async def test_capacity_and_probable_emptying_survive_reload(hass, enable_custom_integrations, dhl_session):
+async def test_capacity_and_probable_activity_survive_reload(hass, enable_custom_integrations, dhl_session):
     station_id = "1-23611202"
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -187,19 +187,34 @@ async def test_capacity_and_probable_emptying_survive_reload(hass, enable_custom
     capacity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_capacity")
     last_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_last_probable_emptying")
     monday_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_average_monday")
+    filling_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_last_probable_filling")
+    filling_monday_id = registry.async_get_entity_id("sensor", DOMAIN, f"{station_id}_filling_average_monday")
     assert hass.states.get(capacity_id).state == "69"
     assert hass.states.get(last_id).state == "unknown"
     assert hass.states.get(monday_id).state == "unknown"
+    assert hass.states.get(filling_id).state == "unknown"
+    assert hass.states.get(filling_monday_id).state == "unknown"
 
     mock_station(dhl_session, station_id, "PACKSTATION", "23611", "202",
                  capacity=69, source_timestamp="2026-12-07T10:15:00+0100", free_s=8)
-    async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL + timedelta(seconds=1))
+    first_poll = dt_util.utcnow() + SCAN_INTERVAL + timedelta(seconds=1)
+    async_fire_time_changed(hass, first_poll)
     await hass.async_block_till_done()
     assert hass.states.get(monday_id).state == "10:15"
     assert hass.states.get(monday_id).attributes["samples"] == 1
     assert hass.states.get(last_id).state.startswith("2026-12-07T09:15:00")
 
+    mock_station(dhl_session, station_id, "PACKSTATION", "23611", "202",
+                 capacity=69, source_timestamp="2026-12-07T10:30:00+0100", free_s=0)
+    async_fire_time_changed(hass, first_poll + SCAN_INTERVAL + timedelta(seconds=1))
+    await hass.async_block_till_done()
+    assert hass.states.get(filling_monday_id).state == "10:30"
+    assert hass.states.get(filling_monday_id).attributes["samples"] == 1
+    assert hass.states.get(filling_id).state.startswith("2026-12-07T09:30:00")
+
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get(monday_id).state == "10:15"
     assert hass.states.get(monday_id).attributes["samples"] == 1
+    assert hass.states.get(filling_monday_id).state == "10:30"
+    assert hass.states.get(filling_monday_id).attributes["samples"] == 1

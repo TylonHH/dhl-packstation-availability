@@ -105,18 +105,27 @@ class SensorTest(unittest.TestCase):
         self.coordinator.data.update(capacity=69, estimated_emptying={
             "last": event, "averages": {day: {"time": "10:15" if day == 0 else None,
                                          "samples": 1 if day == 0 else 0} for day in range(7)},
+        }, estimated_filling={
+            "last": event, "averages": {day: {"time": "10:30" if day == 0 else None,
+                                         "samples": 1 if day == 0 else 0} for day in range(7)},
         })
         station_id = "1-23611202"
         capacity = sensor_module.StationInfoSensor(self.coordinator, station_id, "capacity")
         last = sensor_module.StationInfoSensor(self.coordinator, station_id, "last_probable_emptying")
         monday = sensor_module.StationInfoSensor(self.coordinator, station_id, "average_monday", 0)
         tuesday = sensor_module.StationInfoSensor(self.coordinator, station_id, "average_tuesday", 1)
+        filling = sensor_module.StationInfoSensor(self.coordinator, station_id, "last_probable_filling")
+        filling_monday = sensor_module.StationInfoSensor(self.coordinator, station_id, "filling_average_monday", 0)
         self.assertEqual(capacity.native_value, 69)
         self.assertEqual(last.native_value, event)
         self.assertEqual(last._attr_device_class, "timestamp")
         self.assertEqual(monday.native_value, "10:15")
         self.assertEqual(monday.extra_state_attributes, {"samples": 1, "window_days": 90})
         self.assertIsNone(tuesday.native_value)
+        self.assertEqual(filling.native_value, event)
+        self.assertEqual(filling._attr_device_class, "timestamp")
+        self.assertEqual(filling_monday.native_value, "10:30")
+        self.assertEqual(filling_monday.extra_state_attributes, {"samples": 1, "window_days": 90})
         self.assertEqual(capacity._attr_device_info, last._attr_device_info)
         self.assertEqual(last._attr_unique_id, f"{station_id}_last_probable_emptying")
 
