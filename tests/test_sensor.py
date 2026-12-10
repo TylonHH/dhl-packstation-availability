@@ -152,4 +152,4 @@ class AccessibilitySensorTest(unittest.IsolatedAsyncioTestCase):
         self.assertIs(access.is_on, True)
         self.assertIsNone(operation.is_on)
         self.assertEqual(access.extra_state_attributes, {"accessibility_description": "confirmed"})
-        self.assertEqual(operation.extra_state_attributes, {"accessibility_description": None})
+        self.assertEqual(operation.extra_state_attributes, {})
