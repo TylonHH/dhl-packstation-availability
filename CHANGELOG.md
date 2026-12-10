@@ -2,6 +2,13 @@
 
 Änderungen erscheinen hier nach Version. Die GitHub-Releases enthalten dieselben Hinweise.
 
+## [0.6.1](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.6.0...v0.6.1) (2026-12-10)
+
+
+### Fehlerbehebungen
+
+* show missing DHL accessibility as not barrier-free ([#19](https://github.com/TylonHH/dhl-packstation-availability/issues/19)) ([077997b](https://github.com/TylonHH/dhl-packstation-availability/commit/077997ba3edbcd48041f25fc2f8474b27bc4335b))
+
 ## [0.6.0](https://github.com/TylonHH/dhl-packstation-availability/compare/v0.5.0...v0.6.0) (2026-12-09)
 
 ### Neu: Vermutete Befüllungszeiten
