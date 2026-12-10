@@ -61,12 +61,22 @@ def parse_station(payload: object, key: str, *, require_counts: bool = True) -> 
         updated = None
 
     codes = payload.get("pfAccessibilitytypes")
-    if not isinstance(codes, list):
-        codes = []
-    accessibility = {}
-    for attribute, code in ACCESSIBILITY_CODES.items():
-        reported = code in codes and f"{code}_UNKNOWN" not in codes
-        accessibility[attribute] = True if reported else None
+    # DHL's own location finder shows a Packstation or DeinFach without the
+    # ACCESS code (empty list or ACCESS_UNKNOWN) as "Nicht barrierefrei
+    # erreichbar". A missing OPERATION means "Nicht barrierefrei bedienbar";
+    # only OPERATION_UNKNOWN keeps the operation state undecided. A payload
+    # without the field at all stays unknown.
+    accessibility = {attribute: None for attribute in ACCESSIBILITY_CODES}
+    if isinstance(codes, list):
+        access_code = ACCESSIBILITY_CODES["barrier_free_access"]
+        operation_code = ACCESSIBILITY_CODES["barrier_free_operation"]
+        accessibility["barrier_free_access"] = access_code in codes
+        if operation_code in codes:
+            accessibility["barrier_free_operation"] = True
+        elif f"{operation_code}_UNKNOWN" in codes:
+            accessibility["barrier_free_operation"] = None
+        else:
+            accessibility["barrier_free_operation"] = False
 
     capacity = None
     other_info = payload.get("pfOtherinfos")

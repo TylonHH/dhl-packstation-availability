@@ -44,7 +44,7 @@ In **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **DH
 
 Pro Station entstehen fünf Fachsensoren: **Freie Fächer S**, **M**, **L**, **XL** und **gesamt**. Entitäts-IDs legt Home Assistant anhand des Stationsnamens fest. Die genaue ID steht unter **Einstellungen → Geräte & Dienste → Entitäten**. Sensorattribute `source_timestamp` und `address` zeigen Zeitpunkt der DHL-Quelldaten und Standortadresse. `0` bedeutet kein freies Fach. Fehlt eine Größe in der DHL-Antwort, ist ihr Sensor `unavailable`; Gesamt ist dann ebenfalls `unavailable`.
 
-Zwei Binärsensoren zeigen, ob DHL den Zugang und die Bedienung als barrierefrei meldet. Bei fehlender Bestätigung zeigt Home Assistant **Unbekannt**. Die Entitätsdetails erklären bestätigte Angaben. Beide Angaben aktualisieren sich bei demselben Abruf wie die Fachzahlen.
+Zwei Binärsensoren zeigen, ob DHL den Zugang und die Bedienung als barrierefrei meldet. Meldet DHL keine Barrierefreiheit, zeigen sie **Nein** – wie im DHL-Standortfinder. Nur eine ausdrücklich von DHL gemeldete Prüfung (`..._UNKNOWN` bei der Bedienung) bleibt **Unbekannt**. Die Entitätsdetails erklären bestätigte Angaben. Beide Angaben aktualisieren sich bei demselben Abruf wie die Fachzahlen.
 
 **Fächerkapazität laut DHL** zeigt den Wert `capacity` aus den DHL-Standortdaten, falls vorhanden. Das ist eine Fachzahl und keine garantierte maximale Anzahl gleichzeitig möglicher Pakete. Fehlt ein gültiger Wert, bleibt der Sensor unbekannt.
 

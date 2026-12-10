@@ -29,6 +29,6 @@ class StationAccessibilitySensor(StationEntity, BinarySensorEntity):
         return self.coordinator.data["accessibility"][self._attr_translation_key]
 
     @property
-    def extra_state_attributes(self) -> dict[str, str | None]:
-        """Expose the description for the DHL classification."""
-        return {"accessibility_description": "confirmed" if self.is_on else None}
+    def extra_state_attributes(self) -> dict[str, str]:
+        """Expose the description only for confirmed DHL classifications."""
+        return {"accessibility_description": "confirmed"} if self.is_on else {}

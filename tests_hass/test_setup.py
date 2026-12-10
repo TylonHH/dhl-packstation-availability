@@ -85,9 +85,10 @@ def assert_accessibility(hass, station_id, access, operation):
         state = hass.states.get(entity_id)
         assert state is not None
         assert state.state == expected
-        if expected != "unavailable":
-            description = "confirmed" if expected == "on" else None
-            assert state.attributes["accessibility_description"] == description
+        if expected == "on":
+            assert state.attributes["accessibility_description"] == "confirmed"
+        elif expected != "unavailable":
+            assert "accessibility_description" not in state.attributes
 
 
 @pytest.mark.parametrize(
@@ -97,6 +98,8 @@ def assert_accessibility(hass, station_id, access, operation):
          ["ACCESS", "OPERATION"], ("on", "on")),
         ("DEIN_FACH", "83022", "601", "13-83022601", "DeinFach 601 (83022)",
          ["ACCESS", "OPERATION_UNKNOWN"], ("on", "unknown")),
+        ("PACKSTATION", "45472", "157", "1-45472157", "Packstation 157 (45472)",
+         [], ("off", "off")),
     ],
 )
 async def test_config_flow_sets_up_sensors(
@@ -152,7 +155,7 @@ async def test_existing_packstation_refreshes_both_platforms(hass, enable_custom
     )
     async_fire_time_changed(hass, refresh_at)
     await hass.async_block_till_done()
-    assert_accessibility(hass, station_id, "on", "unknown")
+    assert_accessibility(hass, station_id, "on", "off")
     assert_sensors(hass, entry, station_id, available=False)
 
     mock_station(dhl_session, station_id, "PACKSTATION", "01067", "003")

@@ -90,14 +90,17 @@ class ParseStationTest(unittest.TestCase):
             "locationType": "PACKSTATION",
             "liveStatus": {"freeCompartmentsS": 0},
         }
+        # DHL shows a Packstation without ACCESS (empty list or ACCESS_UNKNOWN)
+        # as "Nicht barrierefrei erreichbar", so those map to False. A missing
+        # OPERATION is negative as well; only OPERATION_UNKNOWN is undecided.
         cases = (
             (["ACCESS", "OPERATION"], True, True),
             (["ACCESS", "OPERATION_UNKNOWN"], True, None),
-            (["OPERATION"], None, True),
-            (["ACCESS_UNKNOWN", "OPERATION_UNKNOWN"], None, None),
-            (["ACCESS", "ACCESS_UNKNOWN"], None, None),
-            (["FUTURE_CODE"], None, None),
-            ([], None, None),
+            (["OPERATION"], False, True),
+            (["ACCESS_UNKNOWN", "OPERATION_UNKNOWN"], False, None),
+            (["ACCESS", "ACCESS_UNKNOWN"], True, False),
+            (["FUTURE_CODE"], False, False),
+            ([], False, False),
             ("ACCESS", None, None),
             (None, None, None),
         )
@@ -111,6 +114,20 @@ class ParseStationTest(unittest.TestCase):
         self.assertEqual(parse_station(payload, key)["accessibility"], {
             "barrier_free_access": None,
             "barrier_free_operation": None,
+        })
+
+    def test_packstation_without_accessibility_codes_is_not_barrier_free(self):
+        # Packstation 157 in 45472 answers with an empty pfAccessibilitytypes
+        # list; the DHL app shows "Nicht barrierefrei erreichbar" for it.
+        payload = {
+            "primaryKeyPF": "1-45472157",
+            "locationType": "PACKSTATION",
+            "pfAccessibilitytypes": [],
+            "liveStatus": {"freeCompartmentsS": 1},
+        }
+        self.assertEqual(parse_station(payload, "1-45472157")["accessibility"], {
+            "barrier_free_access": False,
+            "barrier_free_operation": False,
         })
 
     def test_polling_keeps_accessibility_when_live_counts_are_missing(self):
